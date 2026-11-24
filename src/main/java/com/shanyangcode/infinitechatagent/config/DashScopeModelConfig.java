@@ -5,6 +5,7 @@ import java.util.List;
 import com.shanyangcode.infinitechatagent.monitor.AiModelMonitorListener;
 
 import dev.langchain4j.community.model.dashscope.QwenChatModel;
+import dev.langchain4j.community.model.dashscope.QwenChatRequestParameters;
 import dev.langchain4j.community.model.dashscope.QwenStreamingChatModel;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.StreamingChatModel;
@@ -32,6 +33,10 @@ public class DashScopeModelConfig {
         return QwenChatModel.builder()
                 .apiKey(apiKey)
                 .modelName(modelName)
+                // beta7's sanitizer drops all but the last result of a multi-tool turn.
+                .defaultRequestParameters(QwenChatRequestParameters.builder()
+                        .enableSanitizeMessages(false)
+                        .build())
                 .listeners(List.of(aiModelMonitorListener))
                 .build();
     }
@@ -42,6 +47,9 @@ public class DashScopeModelConfig {
         return QwenStreamingChatModel.builder()
                 .apiKey(apiKey)
                 .modelName(modelName)
+                .defaultRequestParameters(QwenChatRequestParameters.builder()
+                        .enableSanitizeMessages(false)
+                        .build())
                 .listeners(List.of(aiModelMonitorListener))
                 .build();
     }
