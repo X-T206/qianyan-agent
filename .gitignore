@@ -50,3 +50,6 @@ __pycache__/
 
 ### Group uploads and local data ###
 /data/
+
+### MCP runtime dependencies ###
+node_modules/
