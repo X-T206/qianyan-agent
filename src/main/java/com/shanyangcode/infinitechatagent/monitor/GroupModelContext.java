@@ -10,10 +10,15 @@ import dev.langchain4j.model.chat.response.StreamingChatResponseHandler;
 
 /** 每次模型调用显式绑定任务上下文，避免异步工具回调复用线程中的旧身份。 */
 public final class GroupModelContext {
+
     private final MonitorContext context;
 
     public GroupModelContext(AiTask task) {
-        context = MonitorContext.builder().groupId(task.getGroupId()).groupUserId(task.getUserId()).groupTaskId(task.getId()).build();
+        context = MonitorContext.builder()
+            .groupId(task.getGroupId())
+            .groupUserId(task.getUserId())
+            .groupTaskId(task.getId())
+            .build();
     }
 
     public ChatModel wrap(ChatModel delegate) {
@@ -22,12 +27,17 @@ public final class GroupModelContext {
             public ChatResponse doChat(ChatRequest request) {
                 MonitorContext previous = MonitorContextHolder.getContext();
                 MonitorContextHolder.setContext(context);
-                try { return delegate.chat(request); }
-                finally { restore(previous); }
+                try {
+                    return delegate.chat(request);
+                } finally {
+                    restore(previous);
+                }
             }
 
             @Override
-            public ChatRequestParameters defaultRequestParameters() { return delegate.defaultRequestParameters(); }
+            public ChatRequestParameters defaultRequestParameters() {
+                return delegate.defaultRequestParameters();
+            }
         };
     }
 
@@ -37,12 +47,17 @@ public final class GroupModelContext {
             public void doChat(ChatRequest request, StreamingChatResponseHandler handler) {
                 MonitorContext previous = MonitorContextHolder.getContext();
                 MonitorContextHolder.setContext(context);
-                try { delegate.chat(request, handler); }
-                finally { restore(previous); }
+                try {
+                    delegate.chat(request, handler);
+                } finally {
+                    restore(previous);
+                }
             }
 
             @Override
-            public ChatRequestParameters defaultRequestParameters() { return delegate.defaultRequestParameters(); }
+            public ChatRequestParameters defaultRequestParameters() {
+                return delegate.defaultRequestParameters();
+            }
         };
     }
 

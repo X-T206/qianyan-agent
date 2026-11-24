@@ -1,5 +1,7 @@
 package com.shanyangcode.infinitechatagent.group;
 
+import static org.assertj.core.api.Assertions.*;
+
 import com.shanyangcode.infinitechatagent.monitor.*;
 import com.shanyangcode.infinitechatagent.service.GroupService;
 import dev.langchain4j.data.message.AiMessage;
@@ -12,11 +14,12 @@ import dev.langchain4j.model.chat.response.StreamingChatResponseHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.*;
-
 class GroupModelContextTest {
+
     @AfterEach
-    void clear() { MonitorContextHolder.clearContext(); }
+    void clear() {
+        MonitorContextHolder.clearContext();
+    }
 
     @Test
     void bindsTheCorrectGroupForSynchronousCallsAndRestoresThePreviousContext() {
@@ -45,11 +48,18 @@ class GroupModelContextTest {
             }
         };
         var wrapper = new GroupModelContext(GroupService.task("group-two", "user-two", "BOT", 0, 1)).wrap(delegate);
-        assertThatThrownBy(() -> wrapper.chat(ChatRequest.builder().messages(UserMessage.from("hello")).build(), new StreamingChatResponseHandler() {
-            public void onPartialResponse(String value) { }
-            public void onCompleteResponse(ChatResponse response) { }
-            public void onError(Throwable error) { }
-        })).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() ->
+            wrapper.chat(
+                ChatRequest.builder().messages(UserMessage.from("hello")).build(),
+                new StreamingChatResponseHandler() {
+                    public void onPartialResponse(String value) {}
+
+                    public void onCompleteResponse(ChatResponse response) {}
+
+                    public void onError(Throwable error) {}
+                }
+            )
+        ).isInstanceOf(IllegalStateException.class);
         assertThat(MonitorContextHolder.getContext()).isNull();
     }
 }

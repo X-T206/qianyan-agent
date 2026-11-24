@@ -4,15 +4,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-
 import java.time.Instant;
 import java.util.List;
 
 public final class GroupJson {
-    public static final ObjectMapper MAPPER = new ObjectMapper().registerModule(
-            new SimpleModule().addSerializer(Instant.class, ToStringSerializer.instance));
 
-    private GroupJson() { }
+    public static final ObjectMapper MAPPER = new ObjectMapper().registerModule(
+        new SimpleModule().addSerializer(Instant.class, ToStringSerializer.instance)
+    );
+
+    private GroupJson() {}
 
     public static String write(Object value) {
         try {

@@ -1,37 +1,55 @@
 package com.shanyangcode.infinitechatagent.group;
 
+import static org.assertj.core.api.Assertions.*;
+
 import com.shanyangcode.infinitechatagent.Exception.BusinessException;
 import com.shanyangcode.infinitechatagent.common.GroupJson;
 import com.shanyangcode.infinitechatagent.model.dto.GroupRequests;
 import com.shanyangcode.infinitechatagent.service.*;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
-import static org.assertj.core.api.Assertions.*;
-
 class GroupAuthServiceTest {
+
     private GroupAuthService auth;
     private final Map<String, String> sessions = new ConcurrentHashMap<>();
     private GroupRequests.Auth registration;
 
     @BeforeEach
     void setUp() {
-        GroupServiceTest fixture = new GroupServiceTest(); fixture.setUp();
+        GroupServiceTest fixture = new GroupServiceTest();
+        fixture.setUp();
         auth = new GroupAuthService();
         ReflectionTestUtils.setField(auth, "groupRepository", fixture.repository);
         ReflectionTestUtils.setField(auth, "passwordHasher", new PasswordHasher());
-        ReflectionTestUtils.setField(auth, "groupSessionStore", new GroupSessionStore() {
-            public void save(String hash, String id, long ttl) { sessions.put(hash, id); }
-            public String userId(String hash) { return sessions.get(hash); }
-            public void delete(String hash) { sessions.remove(hash); }
-            public boolean allowAttempt(String key, int limit, int seconds) { return true; }
-        });
-        registration = new GroupRequests.Auth(); registration.setUsername("New_User");
-        registration.setDisplayName("测试成员"); registration.setPassword("a-valid-test-password");
+        ReflectionTestUtils.setField(
+            auth,
+            "groupSessionStore",
+            new GroupSessionStore() {
+                public void save(String hash, String id, long ttl) {
+                    sessions.put(hash, id);
+                }
+
+                public String userId(String hash) {
+                    return sessions.get(hash);
+                }
+
+                public void delete(String hash) {
+                    sessions.remove(hash);
+                }
+
+                public boolean allowAttempt(String key, int limit, int seconds) {
+                    return true;
+                }
+            }
+        );
+        registration = new GroupRequests.Auth();
+        registration.setUsername("New_User");
+        registration.setDisplayName("测试成员");
+        registration.setPassword("a-valid-test-password");
     }
 
     @Test

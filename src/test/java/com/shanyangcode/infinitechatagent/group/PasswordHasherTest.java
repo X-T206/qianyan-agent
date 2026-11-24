@@ -1,11 +1,12 @@
 package com.shanyangcode.infinitechatagent.group;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.shanyangcode.infinitechatagent.service.PasswordHasher;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 class PasswordHasherTest {
+
     @Test
     void saltedHashesVerifyAndRejectWrongOrMalformedPasswords() {
         var hasher = new PasswordHasher();

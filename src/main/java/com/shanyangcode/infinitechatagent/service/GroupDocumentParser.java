@@ -2,14 +2,6 @@ package com.shanyangcode.infinitechatagent.service;
 
 import com.shanyangcode.infinitechatagent.Exception.BusinessException;
 import com.shanyangcode.infinitechatagent.common.ErrorCode;
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.text.PDFTextStripper;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
-import org.apache.poi.xwpf.usermodel.XWPFParagraph;
-import org.apache.poi.xwpf.usermodel.XWPFTable;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -18,13 +10,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFTable;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 @Component
 public class GroupDocumentParser {
+
     @Value("${group.max-document-chars:500000}")
     private int maxChars = 500_000;
 
-    public record Page(int number, String text) { }
+    public record Page(int number, String text) {}
 
     public List<Page> parse(Path path, String filename) throws IOException {
         String extension = extension(filename);
@@ -36,8 +36,11 @@ public class GroupDocumentParser {
                 if (document.getNumberOfPages() > 200) throw new IOException("PDF 最多支持 200 页");
                 PDFTextStripper stripper = new PDFTextStripper();
                 for (int page = 1; page <= document.getNumberOfPages(); page++) {
-                    stripper.setStartPage(page); stripper.setEndPage(page);
-                    String text = stripper.getText(document); count += text.length(); checkSize(count);
+                    stripper.setStartPage(page);
+                    stripper.setEndPage(page);
+                    String text = stripper.getText(document);
+                    count += text.length();
+                    checkSize(count);
                     if (!text.isBlank()) pages.add(new Page(page, text));
                 }
             }
@@ -45,16 +48,25 @@ public class GroupDocumentParser {
             try (var input = Files.newInputStream(path); var document = new XWPFDocument(input)) {
                 StringBuilder text = new StringBuilder();
                 for (var element : document.getBodyElements()) {
-                    String part = element instanceof XWPFParagraph paragraph ? paragraph.getText()
-                            : element instanceof XWPFTable table ? table.getText() : "";
-                    checkSize(text.length() + part.length()); text.append(part).append('\n');
+                    String part = element instanceof XWPFParagraph paragraph
+                        ? paragraph.getText()
+                        : element instanceof XWPFTable table
+                            ? table.getText()
+                            : "";
+                    checkSize(text.length() + part.length());
+                    text.append(part).append('\n');
                 }
                 if (!text.toString().isBlank()) pages.add(new Page(0, text.toString()));
             }
         } else {
             try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                StringBuilder text = new StringBuilder(); char[] buffer = new char[4096]; int read;
-                while ((read = reader.read(buffer)) != -1) { checkSize(text.length() + read); text.append(buffer, 0, read); }
+                StringBuilder text = new StringBuilder();
+                char[] buffer = new char[4096];
+                int read;
+                while ((read = reader.read(buffer)) != -1) {
+                    checkSize(text.length() + read);
+                    text.append(buffer, 0, read);
+                }
                 if (!text.toString().isBlank()) pages.add(new Page(0, text.toString()));
             }
         }

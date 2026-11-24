@@ -1,28 +1,32 @@
 package com.shanyangcode.infinitechatagent.model.group;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import lombok.Data;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Data;
 
 /** 群组业务模型。敏感存储字段不参与接口序列化。 */
 public final class GroupModels {
-    private GroupModels() { }
+
+    private GroupModels() {}
 
     @Data
     public static class User {
+
         private String id;
         private String username;
         private String displayName;
+
         @JsonIgnore
         private String passwordHash;
+
         private Instant createdAt;
     }
 
     @Data
     public static class ChatGroup {
+
         private String id;
         private String name;
         private String announcement;
@@ -38,6 +42,7 @@ public final class GroupModels {
 
     @Data
     public static class Member {
+
         private String userId;
         private String displayName;
         private String username;
@@ -47,6 +52,7 @@ public final class GroupModels {
 
     @Data
     public static class Source {
+
         private String type;
         private String id;
         private String title;
@@ -58,6 +64,7 @@ public final class GroupModels {
 
     @Data
     public static class Message {
+
         private String id;
         private String groupId;
         private long seq;
@@ -73,12 +80,14 @@ public final class GroupModels {
 
     @Data
     public static class SendResult {
+
         private Message message;
         private AiTask task;
     }
 
     @Data
     public static class AiTask {
+
         private String id;
         private String groupId;
         private String userId;
@@ -95,6 +104,7 @@ public final class GroupModels {
 
     @Data
     public static class Todo {
+
         private String id;
         private String groupId;
         private String title;
@@ -104,20 +114,25 @@ public final class GroupModels {
         private String createdBy;
         private List<String> sourceMessageIds = new ArrayList<>();
         private String sourceDraftId;
+
         @JsonIgnore
         private String fingerprint;
+
         private Instant createdAt;
         private Instant updatedAt;
     }
 
     @Data
     public static class GroupFile {
+
         private String id;
         private String groupId;
         private String uploadedBy;
         private String name;
+
         @JsonIgnore
         private String storageName;
+
         private String contentType;
         private long sizeBytes;
         private int version;
@@ -129,6 +144,7 @@ public final class GroupModels {
 
     @Data
     public static class TodoDraft {
+
         private String draftId;
         private String title;
         private String assigneeId;

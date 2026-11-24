@@ -1,10 +1,19 @@
 package com.shanyangcode.infinitechatagent.group;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.shanyangcode.infinitechatagent.Exception.BusinessException;
 import com.shanyangcode.infinitechatagent.model.dto.GroupRequests;
 import com.shanyangcode.infinitechatagent.model.group.GroupModels.*;
 import com.shanyangcode.infinitechatagent.repository.GroupRepository;
 import com.shanyangcode.infinitechatagent.service.*;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
@@ -15,17 +24,8 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executors;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 class GroupServiceTest {
+
     GroupService groups;
     GroupRepository repository;
     User owner;
@@ -33,7 +33,11 @@ class GroupServiceTest {
 
     @BeforeEach
     void setUp() {
-        var dataSource = new DriverManagerDataSource("jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", "");
+        var dataSource = new DriverManagerDataSource(
+            "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+            "sa",
+            ""
+        );
         new ResourceDatabasePopulator(new ClassPathResource("db/group-schema.sql")).execute(dataSource);
         repository = new GroupRepository();
         ReflectionTestUtils.setField(repository, "jdbc", new JdbcTemplate(dataSource));
@@ -41,22 +45,37 @@ class GroupServiceTest {
         ReflectionTestUtils.setField(groups, "groupRepository", repository);
         ReflectionTestUtils.setField(groups, "groupAuthService", mock(GroupAuthService.class));
         ReflectionTestUtils.setField(groups, "groupEventHub", mock(GroupEventHub.class));
-        ReflectionTestUtils.setField(groups, "transaction", new TransactionTemplate(new DataSourceTransactionManager(dataSource)));
-        owner = user("owner"); member = user("member");
+        ReflectionTestUtils.setField(
+            groups,
+            "transaction",
+            new TransactionTemplate(new DataSourceTransactionManager(dataSource))
+        );
+        owner = user("owner");
+        member = user("member");
     }
 
     User user(String username) {
-        User user = new User(); user.setId(UUID.randomUUID().toString()); user.setUsername(username);
-        user.setDisplayName(username); user.setPasswordHash("not-used-in-group-tests"); user.setCreatedAt(Instant.now());
-        repository.insertUser(user); return user;
+        User user = new User();
+        user.setId(UUID.randomUUID().toString());
+        user.setUsername(username);
+        user.setDisplayName(username);
+        user.setPasswordHash("not-used-in-group-tests");
+        user.setCreatedAt(Instant.now());
+        repository.insertUser(user);
+        return user;
     }
 
     String groupWithMember() {
-        ChatGroup group = groups.create(owner, "开发群"); groups.join(member, group.getInviteCode()); return group.getId();
+        ChatGroup group = groups.create(owner, "开发群");
+        groups.join(member, group.getInviteCode());
+        return group.getId();
     }
 
     GroupRequests.SendMessage request(String text, String requestId) {
-        var request = new GroupRequests.SendMessage(); request.setContent(text); request.setClientRequestId(requestId); return request;
+        var request = new GroupRequests.SendMessage();
+        request.setContent(text);
+        request.setClientRequestId(requestId);
+        return request;
     }
 
     @Test
@@ -64,8 +83,12 @@ class GroupServiceTest {
         String first = groupWithMember();
         ChatGroup other = groups.create(user("outsider"), "另一群");
         Message message = groups.send(first, owner, request("项目内部信息", "one")).getMessage();
-        assertThatThrownBy(() -> groups.messages(other.getId(), member.getId(), 0L, null, 100)).isInstanceOf(BusinessException.class);
-        assertThatThrownBy(() -> groups.message(other.getId(), other.getOwnerId(), message.getId())).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> groups.messages(other.getId(), member.getId(), 0L, null, 100)).isInstanceOf(
+            BusinessException.class
+        );
+        assertThatThrownBy(() -> groups.message(other.getId(), other.getOwnerId(), message.getId())).isInstanceOf(
+            BusinessException.class
+        );
         assertThat(groups.list(member.getId())).extracting(ChatGroup::getId).containsExactly(first);
     }
 
@@ -86,7 +109,8 @@ class GroupServiceTest {
     @Test
     void retriedMentionCreatesOneMessageAndOneDurableBotTask() {
         String groupId = groupWithMember();
-        var request = request("@千言 总结上线安排", "same-request"); request.setMentionsBot(true);
+        var request = request("@千言 总结上线安排", "same-request");
+        request.setMentionsBot(true);
         SendResult first = groups.send(groupId, owner, request);
         SendResult second = groups.send(groupId, owner, request);
         assertThat(second.getMessage().getId()).isEqualTo(first.getMessage().getId());
@@ -100,7 +124,9 @@ class GroupServiceTest {
     @Test
     void membershipAndOwnerOperationsAreChecked() {
         String groupId = groupWithMember();
-        assertThatThrownBy(() -> groups.removeMember(groupId, owner.getId(), owner.getId())).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> groups.removeMember(groupId, owner.getId(), owner.getId())).isInstanceOf(
+            BusinessException.class
+        );
         assertThatThrownBy(() -> groups.rotateInvite(groupId, member.getId())).isInstanceOf(BusinessException.class);
         groups.transferOwner(groupId, owner.getId(), member.getId());
         groups.removeMember(groupId, owner.getId(), owner.getId());
@@ -116,12 +142,23 @@ class GroupServiceTest {
             List<CompletableFuture<Void>> futures = new ArrayList<>();
             for (int i = 0; i < 20; i++) {
                 int n = i;
-                futures.add(CompletableFuture.runAsync(() -> groups.send(groupId, owner, request("消息 " + n, "req-" + n)), executor));
+                futures.add(
+                    CompletableFuture.runAsync(
+                        () -> groups.send(groupId, owner, request("消息 " + n, "req-" + n)),
+                        executor
+                    )
+                );
             }
-            CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new)).get(15, java.util.concurrent.TimeUnit.SECONDS);
-            assertThat(groups.messages(groupId, owner.getId(), 0L, null, 100)).extracting(Message::getSeq)
-                    .containsExactlyElementsOf(java.util.stream.LongStream.rangeClosed(1, 20).boxed().toList());
-        } finally { executor.shutdownNow(); }
+            CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new)).get(
+                15,
+                java.util.concurrent.TimeUnit.SECONDS
+            );
+            assertThat(groups.messages(groupId, owner.getId(), 0L, null, 100))
+                .extracting(Message::getSeq)
+                .containsExactlyElementsOf(java.util.stream.LongStream.rangeClosed(1, 20).boxed().toList());
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     @Test
@@ -130,7 +167,9 @@ class GroupServiceTest {
         groups.send(groupId, owner, request("旧消息", "1"));
         long cutoff = groups.requireMember(groupId, member.getId()).getNextSeq();
         groups.send(groupId, owner, request("摘要期间的新消息", "2"));
-        assertThat(repository.messagesBetween(groupId, 0, cutoff, 100)).extracting(Message::getContent).containsExactly("旧消息");
+        assertThat(repository.messagesBetween(groupId, 0, cutoff, 100))
+            .extracting(Message::getContent)
+            .containsExactly("旧消息");
         assertThat(groups.requireMember(groupId, member.getId()).getLastReadSeq()).isZero();
         assertThat(groups.requireMember(groupId, member.getId()).getUnreadCount()).isEqualTo(2);
     }

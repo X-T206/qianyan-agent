@@ -1,5 +1,8 @@
 package com.shanyangcode.infinitechatagent.group;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import com.shanyangcode.infinitechatagent.job.RagDataLoader;
 import com.shanyangcode.infinitechatagent.repository.GroupRepository;
 import com.shanyangcode.infinitechatagent.service.GroupAuthService;
@@ -8,18 +11,16 @@ import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
 import dev.langchain4j.store.embedding.filter.Filter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
 class GroupRagDataLoaderTest {
-    @TempDir Path directory;
+
+    @TempDir
+    Path directory;
 
     @Test
     @SuppressWarnings("unchecked")

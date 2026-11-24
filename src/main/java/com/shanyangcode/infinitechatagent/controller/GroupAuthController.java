@@ -17,18 +17,30 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/auth")
 public class GroupAuthController {
-    @Resource private GroupAuthService groupAuthService;
-    @Resource private GroupEventHub groupEventHub;
+
+    @Resource
+    private GroupAuthService groupAuthService;
+
+    @Resource
+    private GroupEventHub groupEventHub;
 
     @PostMapping("/register")
-    public BaseResponse<User> register(@RequestBody GroupRequests.Auth body, HttpServletRequest request, HttpServletResponse response) {
+    public BaseResponse<User> register(
+        @RequestBody GroupRequests.Auth body,
+        HttpServletRequest request,
+        HttpServletResponse response
+    ) {
         User user = groupAuthService.register(body, request.getRemoteAddr());
         replaceSession(user, request, response);
         return ResultUtils.success(user);
     }
 
     @PostMapping("/login")
-    public BaseResponse<User> login(@RequestBody GroupRequests.Auth body, HttpServletRequest request, HttpServletResponse response) {
+    public BaseResponse<User> login(
+        @RequestBody GroupRequests.Auth body,
+        HttpServletRequest request,
+        HttpServletResponse response
+    ) {
         User user = groupAuthService.login(body, request.getRemoteAddr());
         replaceSession(user, request, response);
         return ResultUtils.success(user);
@@ -54,8 +66,16 @@ public class GroupAuthController {
     }
 
     private static void cookie(HttpServletRequest request, HttpServletResponse response, String token, long ttl) {
-        response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(GroupAuthService.COOKIE_NAME, token)
-                .httpOnly(true).secure(request.isSecure()).sameSite("Strict")
-                .path(request.getContextPath().isEmpty() ? "/" : request.getContextPath()).maxAge(ttl).build().toString());
+        response.addHeader(
+            HttpHeaders.SET_COOKIE,
+            ResponseCookie.from(GroupAuthService.COOKIE_NAME, token)
+                .httpOnly(true)
+                .secure(request.isSecure())
+                .sameSite("Strict")
+                .path(request.getContextPath().isEmpty() ? "/" : request.getContextPath())
+                .maxAge(ttl)
+                .build()
+                .toString()
+        );
     }
 }
