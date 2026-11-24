@@ -6,6 +6,13 @@ group:
   max-document-chars: 500000
   embedding-dimension: 1024
   redis-database: 0
+  filesystem-mcp:
+    enabled: true
+    node-command: node
+    server-script: ./runtime/filesystem-mcp/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js
+    timeout-seconds: 15
+    max-lines: 120
+    max-chars: 10000
   ai:
     max-messages: 2000
     timeout-seconds: 120

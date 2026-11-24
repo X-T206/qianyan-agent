@@ -9,6 +9,7 @@ import com.shanyangcode.infinitechatagent.model.dto.GroupRequests;
 import com.shanyangcode.infinitechatagent.model.group.GroupModels.*;
 import com.shanyangcode.infinitechatagent.monitor.GroupModelContext;
 import com.shanyangcode.infinitechatagent.repository.GroupRepository;
+import com.shanyangcode.infinitechatagent.tools.GroupFileReadingTools;
 import com.shanyangcode.infinitechatagent.tools.GroupQueryTools;
 import com.shanyangcode.infinitechatagent.tools.TimeTool;
 import dev.langchain4j.community.store.memory.chat.redis.RedisChatMemoryStore;
@@ -49,6 +50,9 @@ public class GroupAiService {
 
     @Resource
     private GroupFileService groupFileService;
+
+    @Resource
+    private GroupFileReadingService groupFileReadingService;
 
     @Resource
     private GroupAuthService groupAuthService;
@@ -200,6 +204,18 @@ public class GroupAiService {
     }
 
     private String answer(AiTask task, ChatGroup group) {
+        List<Source> sources = new CopyOnWriteArrayList<>();
+        try (var reading = groupFileReadingService.open(task.getGroupId(), task.getUserId(), sources)) {
+            return answer(task, group, reading, sources);
+        }
+    }
+
+    private String answer(
+        AiTask task,
+        ChatGroup group,
+        GroupFileReadingService.ReadingSession reading,
+        List<Source> sources
+    ) {
         Message question = groupRepository.message(task.getGroupId(), task.getSourceMessageId());
         if (question == null) throw new BusinessException(ErrorCode.NOT_FOUND_ERROR, "提问消息不存在");
         List<Message> candidates = snapshot(task)
@@ -215,7 +231,6 @@ public class GroupAiService {
             historyChars += message.getContent().length();
         }
         String fileScope = fileScope(task.getGroupId());
-        List<Source> sources = new CopyOnWriteArrayList<>();
         history
             .stream()
             .filter(message -> "USER".equals(message.getSenderType()))
@@ -224,7 +239,7 @@ public class GroupAiService {
         var builder = AiServices.builder(GroupChatAgent.class)
             .chatModel(modelContext.wrap(chatModel))
             .streamingChatModel(modelContext.wrap(streamingChatModel))
-            .maxSequentialToolsInvocations(6)
+            .maxSequentialToolsInvocations(12)
             .chatMemoryProvider(memoryId ->
                 MessageWindowChatMemory.builder()
                     .id(memoryId)
@@ -234,6 +249,7 @@ public class GroupAiService {
             )
             .tools(
                 new TimeTool(),
+                new GroupFileReadingTools(reading),
                 new GroupQueryTools(
                     task.getGroupId(),
                     task.getUserId(),
@@ -285,7 +301,16 @@ public class GroupAiService {
             .stream()
             .collect(
                 Collectors.toMap(
-                    source -> source.getType() + ":" + source.getId() + ":" + source.getPage(),
+                    source ->
+                        source.getType() +
+                        ":" +
+                        source.getId() +
+                        ":" +
+                        source.getPage() +
+                        ":" +
+                        source.getLineStart() +
+                        ":" +
+                        source.getLineEnd(),
                     source -> source,
                     (a, b) -> a,
                     LinkedHashMap::new

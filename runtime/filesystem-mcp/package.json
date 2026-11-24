@@ -1,0 +1,12 @@
+{
+  "name": "infinitechat-filesystem-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned official read-only filesystem MCP runtime for group document projections",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server-filesystem": "2.4.0"
+  }
+}

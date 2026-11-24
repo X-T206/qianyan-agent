@@ -60,6 +60,8 @@ public final class GroupModels {
         private Long seq;
         private Integer page;
         private Integer version;
+        private Integer lineStart;
+        private Integer lineEnd;
     }
 
     @Data

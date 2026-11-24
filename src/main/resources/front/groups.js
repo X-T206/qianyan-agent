@@ -764,7 +764,11 @@
       );
     } else {
       $('sourceBody').append(
-        el('p', 'muted tiny', `文件 v${source.version || 1}${source.page ? ` · 第 ${source.page} 页` : ''}`),
+        el(
+          'p',
+          'muted tiny',
+          `文件 v${source.version || 1}${source.page ? ` · 第 ${source.page} 页` : ''}${source.lineStart ? ` · 原文行 ${source.lineStart}～${source.lineEnd}` : ''}`
+        ),
         el('div', 'source-full-text', source.excerpt || '')
       );
       $('sourceBody').append(
