@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>群组 · 千言</title>
+    <link rel="stylesheet" href="groups.css" />
+    <script src="groups.js" defer></script>
+  </head>
+  <body>
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar" aria-label="群组导航">
+        <a class="brand" href="index.html"
+          ><img src="ai-avatar.jpg" alt="千言" /><span
+            ><strong>千言 · 协作空间</strong><small><i></i> INFINITECHAT AGENT</small></span
+          ></a
+        >
+        <nav class="workspace-nav">
+          <a href="index.html">个人助手 <span>↗</span></a
+          ><a class="active" href="groups.html" aria-current="page">群组空间 <span>●</span></a>
+        </nav>
+        <div class="list-heading">
+          <span>我的群组</span>
+          <div>
+            <button class="icon" id="joinGroup" title="加入群组" aria-label="加入群组">↗</button
+            ><button class="icon" id="createGroup" title="创建群组" aria-label="创建群组">＋</button>
+          </div>
+        </div>
+        <nav id="groupList" class="group-list" aria-label="群组列表"></nav>
+        <div class="sidebar-bottom">
+          <span class="user-avatar" id="userAvatar">言</span>
+          <div class="identity">
+            <strong id="userName">尚未登录</strong><small id="userAccount">登录后开启协作</small>
+          </div>
+          <button class="icon" id="logout" title="退出登录" aria-label="退出登录">↪</button>
+        </div>
+      </aside>
+      <div id="sidebarShade" class="shade" hidden></div>
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="icon mobile-menu" id="openSidebar" aria-label="展开群组列表">☰</button>
+          <div class="group-symbol" aria-hidden="true">#</div>
+          <div class="heading">
+            <h1 id="groupTitle">群组空间</h1>
+            <p id="groupMeta">让讨论有结论，让协作有进展</p>
+          </div>
+          <span class="connection" id="connection" hidden>连接中</span
+          ><button class="icon" id="themeToggle" aria-label="切换主题" title="切换主题">◐</button
+          ><button class="icon" id="toggleDetails" aria-label="群资料与待办" title="群资料与待办">☷</button>
+        </header>
+        <div class="welcome" id="welcome">
+          <div class="welcome-mark">言<span>✦</span></div>
+          <p class="eyebrow">YOUR TEAM, WITH A LITTLE MORE CLARITY</p>
+          <h2>把讨论，变成共同的进展。</h2>
+          <p class="welcome-copy">
+            千言在群里，帮你整理未读消息、提取待办，<br />也能从群文件中找到需要的答案。
+          </p>
+          <div class="welcome-actions">
+            <button class="primary" id="welcomeCreate">＋ 创建一个群组</button
+            ><button class="secondary" id="welcomeJoin">使用邀请码加入</button>
+          </div>
+          <div class="feature-grid">
+            <article>
+              <span>01 / CATCH UP</span>
+              <h3>错过的讨论，一目了然</h3>
+              <p>按你的未读位置整理主题与结论。</p>
+            </article>
+            <article>
+              <span>02 / TAKE ACTION</span>
+              <h3>说过的事，变成待办</h3>
+              <p>提取草稿，由你确认负责人和时间。</p>
+            </article>
+            <article>
+              <span>03 / FIND ANSWERS</span>
+              <h3>群里的资料，随问随查</h3>
+              <p>检索群文件，并追溯回答依据。</p>
+            </article>
+          </div>
+        </div>
+        <section id="chat" class="chat" hidden>
+          <div class="announcement" id="announcement" hidden></div>
+          <div class="assistant-bar">
+            <span
+              ><img src="ai-avatar.jpg" alt="" />千言已加入群聊
+              <small id="botHint">@千言，让我帮你整理和查找</small></span
+            >
+            <div>
+              <button class="secondary small" id="summarize">✦ 总结未读</button
+              ><button class="secondary small" id="extractTodos">☑ 提取待办</button>
+            </div>
+          </div>
+          <div class="message-scroll" id="messageScroll">
+            <button class="history-button" id="loadOlder">查看更早的消息</button>
+            <div id="messages" class="messages" role="log" aria-label="群聊消息" aria-live="polite"></div>
+            <div id="botDrafts"></div>
+            <button class="history-button" id="loadLater" hidden>继续加载后续消息 ↓</button>
+          </div>
+          <div id="unseenBanner" class="unseen-banner" hidden>
+            <button id="readLater">还有未加载的新消息，继续阅读 ↓</button>
+          </div>
+          <form id="messageForm" class="composer-area">
+            <div class="composer">
+              <textarea
+                id="messageInput"
+                rows="2"
+                maxlength="8000"
+                placeholder="发送消息，输入 @千言 向机器人提问…"
+                aria-label="群消息"
+              ></textarea>
+              <div class="composer-bottom">
+                <button type="button" class="mention-button" id="mentionBot">@千言</button
+                ><small>Enter 发送 · Shift + Enter 换行</small
+                ><button type="submit" id="sendMessage" class="primary send">发送 ↑</button>
+              </div>
+            </div>
+            <p class="composer-note">群内回复对成员可见；未读摘要和待办草稿默认仅你可见。</p>
+          </form>
+        </section>
+      </main>
+      <aside class="details" id="details" aria-label="群组资料" hidden>
+        <div class="details-heading">
+          <strong>群组工作台</strong
+          ><button class="icon" id="closeDetails" aria-label="关闭群组工作台">×</button>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="active" data-tab="info" role="tab" aria-selected="true">资料</button
+          ><button data-tab="todos" role="tab" aria-selected="false">待办 <span id="todoCount"></span></button
+          ><button data-tab="files" role="tab" aria-selected="false">文件</button>
+        </div>
+        <section id="infoPanel" class="detail-panel">
+          <div class="section-heading">
+            <h2>群组信息</h2>
+            <button class="text-button" id="editGroup" hidden>编辑</button>
+          </div>
+          <p id="groupDescription" class="muted"></p>
+          <label class="field-label" for="inviteCode">邀请码</label>
+          <div class="copy-row">
+            <input id="inviteCode" readonly aria-label="本群邀请码" /><button
+              class="secondary small"
+              id="copyInvite"
+            >
+              复制
+            </button>
+          </div>
+          <button class="text-button" id="rotateInvite" hidden>更新邀请码</button>
+          <div class="section-heading">
+            <h2>群成员</h2>
+            <span id="memberCount" class="muted"></span>
+          </div>
+          <div id="memberList"></div>
+          <button class="secondary full" id="transferOwner" hidden>转让群主身份</button
+          ><button class="danger-button full" id="leaveGroup">退出群组</button>
+          <div class="section-heading">
+            <h2>最近机器人任务</h2>
+            <button class="text-button" id="refreshTasks">刷新</button>
+          </div>
+          <div id="taskList"></div>
+        </section>
+        <section id="todosPanel" class="detail-panel" hidden>
+          <div class="section-heading">
+            <h2>群内待办</h2>
+            <button class="text-button" id="extractFromPanel">提取草稿</button>
+          </div>
+          <select id="todoFilter" aria-label="待办筛选">
+            <option value="open">进行中的待办</option>
+            <option value="all">全部待办</option>
+            <option value="mine">与我有关</option>
+          </select>
+          <div id="todoList"></div>
+        </section>
+        <section id="filesPanel" class="detail-panel" hidden>
+          <label class="upload-area" for="fileInput"
+            ><span>＋</span><strong>上传群文件</strong
+            ><small>TXT / MD / PDF / DOCX · 单文件 ≤ 20MB</small></label
+          ><input id="fileInput" type="file" accept=".txt,.md,.pdf,.docx" hidden />
+          <p class="muted tiny" id="uploadState">上传后自动解析，成员可按内容检索。</p>
+          <form id="fileSearchForm" class="file-search">
+            <input
+              id="fileQuery"
+              placeholder="搜索文件里的内容…"
+              aria-label="群文件搜索词"
+              maxlength="1000"
+            /><button class="secondary small" type="submit">搜索</button>
+          </form>
+          <div id="fileSearchResults"></div>
+          <div class="section-heading">
+            <h2>群文件</h2>
+            <button class="text-button" id="refreshFiles">刷新</button>
+          </div>
+          <div id="fileList"></div>
+        </section>
+      </aside>
+    </div>
+
+    <dialog id="authDialog" class="auth-dialog">
+      <div class="auth-brand"><img src="ai-avatar.jpg" alt="千言" /><span>千言 · 群组协作</span></div>
+      <h2 id="authTitle">欢迎回来</h2>
+      <p class="muted" id="authDescription">登录后，继续你和团队的讨论。</p>
+      <div class="tabs auth-tabs">
+        <button id="loginTab" class="active" type="button">登录</button
+        ><button id="registerTab" type="button">注册</button>
+      </div>
+      <form id="authForm">
+        <label
+          >用户名<input
+            id="authUsername"
+            name="username"
+            autocomplete="username"
+            required
+            minlength="3"
+            maxlength="32"
+            pattern="[A-Za-z0-9_]{3,32}"
+            placeholder="3～32 位字母、数字或下划线" /></label
+        ><label id="nicknameField" hidden
+          >昵称<input
+            id="authNickname"
+            name="displayName"
+            maxlength="40"
+            placeholder="群内显示的名字" /></label
+        ><label
+          >密码<input
+            id="authPassword"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            minlength="8"
+            maxlength="128"
+            placeholder="至少 8 位字符"
+        /></label>
+        <p id="authError" class="form-error" role="alert"></p>
+        <button id="authSubmit" class="primary full" type="submit">登录</button>
+      </form>
+      <a class="auth-back" href="index.html">← 返回个人助手</a>
+    </dialog>
+    <dialog id="groupDialog">
+      <form id="groupForm">
+        <div class="dialog-heading">
+          <h2 id="groupDialogTitle">创建群组</h2>
+          <button class="icon" type="button" data-close="groupDialog" aria-label="关闭">×</button>
+        </div>
+        <label id="groupNameField"
+          >群组名称<input id="newGroupName" maxlength="80" placeholder="例如：产品研发讨论组" /></label
+        ><label id="joinCodeField" hidden
+          >邀请码<input id="joinCode" maxlength="64" placeholder="粘贴其他成员分享的邀请码"
+        /></label>
+        <p id="groupError" class="form-error" role="alert"></p>
+        <button class="primary full" id="groupSubmit" type="submit">创建群组</button>
+      </form>
+    </dialog>
+    <dialog id="settingsDialog">
+      <form id="settingsForm">
+        <div class="dialog-heading">
+          <h2>编辑群组</h2>
+          <button class="icon" type="button" data-close="settingsDialog" aria-label="关闭">×</button>
+        </div>
+        <label>群组名称<input id="settingsName" maxlength="80" required /></label
+        ><label>群公告<textarea id="settingsAnnouncement" maxlength="2000" rows="5"></textarea></label
+        ><label class="check-row"><input id="settingsBot" type="checkbox" />启用千言机器人</label
+        ><button class="primary full" type="submit">保存修改</button>
+      </form>
+    </dialog>
+    <dialog id="taskDialog" class="wide-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">ONLY VISIBLE TO YOU</p>
+          <h2 id="taskTitle">总结未读</h2>
+        </div>
+        <button class="icon" data-close="taskDialog" aria-label="关闭">×</button>
+      </div>
+      <p id="taskPrivacy" class="muted">结果仅你可见，不会自动标记已读或发送至群内。</p>
+      <form id="taskRangeForm" class="range-form">
+        <label>起始序号（不包含）<input type="number" min="0" id="rangeFrom" required /></label
+        ><label>结束序号（包含）<input type="number" min="0" id="rangeTo" required /></label
+        ><button class="primary" id="startTask" type="submit">开始整理</button>
+      </form>
+      <div id="taskState" class="task-state" role="status"></div>
+      <div id="taskResult"></div>
+      <div id="taskActions" class="dialog-actions"></div>
+    </dialog>
+    <dialog id="todoDialog">
+      <form id="todoForm">
+        <div class="dialog-heading">
+          <h2>编辑待办</h2>
+          <button class="icon" type="button" data-close="todoDialog" aria-label="关闭">×</button>
+        </div>
+        <label>任务内容<textarea id="todoTitle" rows="3" maxlength="500" required></textarea></label
+        ><label>负责人<select id="todoAssignee"></select></label
+        ><label>截止时间（北京时间）<input type="datetime-local" id="todoDue" /></label
+        ><label
+          >状态<select id="todoStatus">
+            <option value="PENDING">待处理</option>
+            <option value="IN_PROGRESS">进行中</option>
+            <option value="COMPLETED">已完成</option>
+            <option value="CANCELLED">已取消</option>
+          </select></label
+        ><button class="primary full" type="submit">保存待办</button>
+      </form>
+    </dialog>
+    <dialog id="sourceDialog" class="wide-dialog">
+      <div class="dialog-heading">
+        <h2 id="sourceTitle">查看来源</h2>
+        <button class="icon" data-close="sourceDialog" aria-label="关闭">×</button>
+      </div>
+      <div id="sourceBody"></div>
+    </dialog>
+    <dialog id="confirmDialog">
+      <h2 id="confirmTitle">确认操作</h2>
+      <p id="confirmText" class="muted"></p>
+      <div id="confirmExtra"></div>
+      <div class="dialog-actions">
+        <button class="secondary" id="confirmCancel">取消</button
+        ><button class="primary" id="confirmAccept">确认</button>
+      </div>
+    </dialog>
+    <div id="toasts" class="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>

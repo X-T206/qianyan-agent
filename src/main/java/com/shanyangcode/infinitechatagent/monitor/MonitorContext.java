@@ -17,6 +17,12 @@ public class MonitorContext implements Serializable {
 
     private Long userId;
 
+    private String groupId;
+
+    private String groupUserId;
+
+    private String groupTaskId;
+
     @Serial
     private static final long serialVersionUID = 1L;
 }

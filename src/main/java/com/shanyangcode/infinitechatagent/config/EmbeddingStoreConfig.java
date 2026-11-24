@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 @Configuration
 @RequiredArgsConstructor
@@ -31,11 +32,12 @@ public class EmbeddingStoreConfig {
     private String table;
 
     @Bean
+    @Primary
     public EmbeddingStore<TextSegment> initEmbeddingStore() {
 
         return PgVectorEmbeddingStore.builder()
                 .table(table)
-                .dropTableFirst(true)
+                .dropTableFirst(false)
                 .createTable(true)
                 .host(host)
                 .port(port)

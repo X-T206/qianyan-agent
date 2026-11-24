@@ -38,8 +38,8 @@ public class AiModelMonitorListener implements ChatModelListener {
             log.error("MonitorContext is null when processing request");
             return;
         }
-        String userId = context.getUserId() != null ? context.getUserId().toString() : "unknown";
-        String sessionId = context.getSessionId() != null ? context.getSessionId().toString() : "unknown";
+        String userId = userId(context);
+        String sessionId = sessionId(context);
         requestContext.attributes().put(MONITOR_CONTEXT_KEY, context);
         // 获取模型名称
         String modelName = requestContext.chatRequest().modelName();
@@ -62,8 +62,8 @@ public class AiModelMonitorListener implements ChatModelListener {
             return;
         }
         
-        String userId = context.getUserId().toString();
-        String sessionId = context.getSessionId().toString();
+        String userId = userId(context);
+        String sessionId = sessionId(context);
         // 2. 计算耗时
         Duration durationMs = calculateDuration(attributes);
 
@@ -99,8 +99,8 @@ public class AiModelMonitorListener implements ChatModelListener {
             return;
         }
         
-        String userId = context.getUserId().toString();
-        String sessionId = context.getSessionId().toString();
+        String userId = userId(context);
+        String sessionId = sessionId(context);
         String modelName = errorContext.chatRequest().modelName();
         String errorMessage = errorContext.error().getMessage();
         log.error("XXX AI请求失败 | 耗时: {}ms | 错误原因: {}", durationMs.toMillis(), errorContext.error().getMessage());
@@ -120,5 +120,15 @@ public class AiModelMonitorListener implements ChatModelListener {
             return Duration.between(startTime, Instant.now());
         }
         return Duration.ZERO;
+    }
+
+    private static String userId(MonitorContext context) {
+        return context.getGroupUserId() != null ? context.getGroupUserId()
+                : context.getUserId() == null ? "unknown" : context.getUserId().toString();
+    }
+
+    private static String sessionId(MonitorContext context) {
+        return context.getGroupId() != null ? "group:" + context.getGroupId()
+                : context.getSessionId() == null ? "unknown" : context.getSessionId().toString();
     }
 }
