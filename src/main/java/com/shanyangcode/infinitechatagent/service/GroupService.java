@@ -143,6 +143,7 @@ public class GroupService {
                 sent.setMessage(previous); sent.setTask(groupRepository.taskForMessage(previous.getId())); return sent;
             }
             if (request.isMentionsBot() && !group.isBotEnabled()) throw new BusinessException(ErrorCode.OPERATION_ERROR, "本群机器人已关闭");
+            if (request.isMentionsBot()) groupAuthService.throttle("ai:" + user.getId(), 10);
             Message message = new Message();
             message.setId(id()); message.setGroupId(groupId); message.setSeq(seq + 1); message.setSenderId(user.getId());
             message.setSenderName(user.getDisplayName()); message.setSenderType("USER"); message.setContent(content);

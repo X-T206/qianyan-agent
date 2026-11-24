@@ -165,6 +165,10 @@ public class GroupRepository {
         return first("SELECT * FROM ic_group_ai_task WHERE id=?", TASK, id);
     }
 
+    public List<AiTask> visibleTasks(String groupId, String userId) {
+        return jdbc.query("SELECT * FROM ic_group_ai_task WHERE group_id=? AND (task_type='BOT' OR user_id=?) ORDER BY created_at DESC LIMIT 20", TASK, groupId, userId);
+    }
+
     public AiTask taskForMessage(String messageId) {
         return first("SELECT * FROM ic_group_ai_task WHERE source_message_id=?", TASK, messageId);
     }
@@ -185,6 +189,10 @@ public class GroupRepository {
 
     public void recoverTasks() {
         jdbc.update("UPDATE ic_group_ai_task SET status='FAILED',error_message='服务已重启，请重新发起任务',updated_at=? WHERE status IN ('QUEUED','RUNNING')", ts(Instant.now()));
+    }
+
+    public void retryTask(String id) {
+        jdbc.update("UPDATE ic_group_ai_task SET status='QUEUED',error_message=NULL,result=NULL,updated_at=? WHERE id=? AND status='FAILED'", ts(Instant.now()), id);
     }
 
     public List<Todo> todos(String groupId) {
@@ -233,12 +241,34 @@ public class GroupRepository {
         jdbc.update("UPDATE ic_group_file SET status=?,error_message=? WHERE group_id=? AND id=? AND deleted_at IS NULL", status, error, groupId, id);
     }
 
+    public boolean claimFile(String groupId, String id) {
+        return jdbc.update("UPDATE ic_group_file SET status='PROCESSING',error_message=NULL WHERE group_id=? AND id=? AND deleted_at IS NULL AND status='QUEUED'", groupId, id) == 1;
+    }
+
+    public boolean retryFile(String groupId, String id) {
+        return jdbc.update("UPDATE ic_group_file SET status='QUEUED',error_message=NULL WHERE group_id=? AND id=? AND deleted_at IS NULL AND status='FAILED'", groupId, id) == 1;
+    }
+
+    public boolean replaceFile(GroupFile file, int oldVersion) {
+        return jdbc.update("UPDATE ic_group_file SET name=?,storage_name=?,content_type=?,size_bytes=?,version=?,status='QUEUED',error_message=NULL WHERE group_id=? AND id=? AND version=? AND deleted_at IS NULL AND status IN ('READY','FAILED')",
+                file.getName(), file.getStorageName(), file.getContentType(), file.getSizeBytes(), file.getVersion(), file.getGroupId(), file.getId(), oldVersion) == 1;
+    }
+
     public void deleteFile(String groupId, String id) {
         jdbc.update("UPDATE ic_group_file SET deleted_at=?,status='DELETED' WHERE group_id=? AND id=? AND deleted_at IS NULL", ts(Instant.now()), groupId, id);
     }
 
     public List<GroupFile> interruptedFiles() {
         return jdbc.query("SELECT * FROM ic_group_file WHERE status IN ('QUEUED','PROCESSING','DELETED')", FILE);
+    }
+
+    public String ragDocumentHash(String key) {
+        return first("SELECT content_hash FROM ic_rag_document_version WHERE document_key=?", (rs, row) -> rs.getString(1), key);
+    }
+
+    public void recordRagDocument(String key, String hash) {
+        jdbc.update("INSERT INTO ic_rag_document_version(document_key,content_hash,updated_at) VALUES(?,?,?) ON CONFLICT(document_key) DO UPDATE SET content_hash=EXCLUDED.content_hash,updated_at=EXCLUDED.updated_at",
+                key, hash, ts(Instant.now()));
     }
 
     private static final RowMapper<User> USER = (r, n) -> {

@@ -90,3 +90,9 @@ CREATE TABLE IF NOT EXISTS ic_group_file (
     deleted_at TIMESTAMP WITH TIME ZONE
 );
 CREATE INDEX IF NOT EXISTS idx_ic_file_group ON ic_group_file(group_id, deleted_at);
+
+CREATE TABLE IF NOT EXISTS ic_rag_document_version (
+    document_key VARCHAR(64) PRIMARY KEY,
+    content_hash VARCHAR(64) NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL
+);

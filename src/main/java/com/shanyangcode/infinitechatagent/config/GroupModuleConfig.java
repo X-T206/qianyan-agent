@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
@@ -18,6 +19,7 @@ import redis.clients.jedis.JedisPooled;
 import javax.sql.DataSource;
 
 @Configuration
+@PropertySource("classpath:group-defaults.properties")
 public class GroupModuleConfig {
 
     @Bean(name = "groupDataSource", destroyMethod = "close")
@@ -50,8 +52,9 @@ public class GroupModuleConfig {
     @Bean(name = "groupRedis", destroyMethod = "close")
     public JedisPooled groupRedis(@Value("${spring.data.redis.host}") String host,
                                   @Value("${spring.data.redis.port}") int port,
-                                  @Value("${spring.data.redis.password:}") String password) {
-        var client = DefaultJedisClientConfig.builder().connectionTimeoutMillis(5_000).socketTimeoutMillis(5_000);
+                                  @Value("${spring.data.redis.password:}") String password,
+                                  @Value("${group.redis-database:0}") int database) {
+        var client = DefaultJedisClientConfig.builder().connectionTimeoutMillis(5_000).socketTimeoutMillis(5_000).database(database);
         if (!password.isBlank()) {
             client.password(password);
         }
@@ -67,6 +70,14 @@ public class GroupModuleConfig {
         executor.setThreadNamePrefix("group-agent-");
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(15);
+        return executor;
+    }
+
+    @Bean("groupModelExecutor")
+    public ThreadPoolTaskExecutor groupModelExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2); executor.setMaxPoolSize(4); executor.setQueueCapacity(16);
+        executor.setThreadNamePrefix("group-model-");
         return executor;
     }
 }

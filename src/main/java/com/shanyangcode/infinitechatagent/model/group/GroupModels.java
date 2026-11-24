@@ -53,6 +53,7 @@ public final class GroupModels {
         private String excerpt;
         private Long seq;
         private Integer page;
+        private Integer version;
     }
 
     @Data

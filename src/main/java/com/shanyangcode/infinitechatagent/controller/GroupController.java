@@ -7,6 +7,7 @@ import com.shanyangcode.infinitechatagent.model.group.GroupModels.*;
 import com.shanyangcode.infinitechatagent.service.GroupAuthService;
 import com.shanyangcode.infinitechatagent.service.GroupEventHub;
 import com.shanyangcode.infinitechatagent.service.GroupService;
+import com.shanyangcode.infinitechatagent.service.GroupAiService;
 import jakarta.annotation.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,7 @@ import java.util.List;
 public class GroupController {
     @Resource private GroupService groupService;
     @Resource private GroupEventHub groupEventHub;
+    @Resource private GroupAiService groupAiService;
 
     @GetMapping
     public BaseResponse<List<ChatGroup>> groups(@RequestAttribute(GroupAuthService.USER_ATTRIBUTE) User user) {
@@ -87,7 +89,9 @@ public class GroupController {
     @PostMapping("/{groupId}/messages")
     public BaseResponse<SendResult> send(@PathVariable String groupId, @RequestAttribute(GroupAuthService.USER_ATTRIBUTE) User user,
                                           @RequestBody GroupRequests.SendMessage request) {
-        return ResultUtils.success(groupService.send(groupId, user, request));
+        SendResult result = groupService.send(groupId, user, request);
+        groupAiService.dispatch(result.getTask());
+        return ResultUtils.success(result);
     }
 
     @PostMapping("/{groupId}/read")
