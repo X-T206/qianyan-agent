@@ -1,0 +1,9 @@
+.git
+.idea
+**/node_modules
+**/.venv
+**/__pycache__
+data
+.env*
+target/*
+!target/*.jar

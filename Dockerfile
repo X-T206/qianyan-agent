@@ -1,4 +1,9 @@
 
+FROM node:24-bookworm-slim AS filesystem-mcp-runtime
+WORKDIR /opt/filesystem-mcp
+COPY runtime/filesystem-mcp/package.json runtime/filesystem-mcp/package-lock.json ./
+RUN npm ci --ignore-scripts --omit=dev --no-audit --no-fund
+
 # 使用轻量 JRE
 FROM eclipse-temurin:17-jre
 
@@ -7,6 +12,10 @@ RUN groupadd -g 1001 appgroup && \
     useradd -r -u 1001 -g appgroup appuser
 
 WORKDIR /app
+
+# Filesystem MCP 通过 stdio 子进程运行，部署环境无需再执行 npm 下载。
+COPY --from=filesystem-mcp-runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=filesystem-mcp-runtime /opt/filesystem-mcp /app/runtime/filesystem-mcp
 
 # 设置时区 + 安装 curl
 ENV TZ=Asia/Shanghai
