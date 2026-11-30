@@ -1,6 +1,6 @@
 # 腾讯云全新部署
 
-目标域名 `www.qianyan-agent.asia`，服务器 `111.229.223.7`。本方案为全新数据环境，不迁移本地账号、消息、原文件或个人知识库。
+目标域名 `www.qianyan-agent.asia` 与 `qianyan-agent.asia`，服务器 `111.229.223.7`。本方案为全新数据环境，不迁移本地账号、消息、原文件或个人知识库。
 正式运行系统为 Ubuntu 24.04 LTS。首次检查发现原系统为 CentOS 7，需由服务器所有者完成重装后再进行部署。
 
 ## 拓扑与配置
@@ -67,12 +67,12 @@ docker compose ps
 先不改 DNS 时，可将 `.env` 中 `SITE_ADDRESS` 临时设为 `:80`，用服务器 HTTP 地址检查路由和容器健康。
 这种检查不替代正式 HTTPS 验收，不要用临时 HTTP 入口提交真实密码。
 
-确认域名备案及服务正常后，将 DNS 的 `www` 记录从 Vercel CNAME 改为指向服务器的 A 记录，
+确认域名备案及服务正常后，将 DNS 的 `www` 与根域 `@` 分别设置为指向服务器的 A 记录，移除 Vercel CNAME，
 检查是否有冲突或旧的 AAAA 记录；公网 80、443 应可达，以便 Caddy 申请和续期证书。
-将 `SITE_ADDRESS` 设回 `www.qianyan-agent.asia` 并重建 Caddy：
+将 `SITE_ADDRESS` 设为 `qianyan-agent.asia, www.qianyan-agent.asia` 并重建 Caddy（不连带重建应用）：
 
 ```bash
-docker compose up -d --force-recreate caddy
+docker compose up -d --no-build --no-deps --force-recreate caddy
 ```
 
 最终验收：根地址跳转、个人/群页面、HTTPS 注册登录的 Cookie、群消息与 SSE、待办、上传检索、MCP 原文阅读、
@@ -95,4 +95,9 @@ docker compose up -d --force-recreate caddy
 - 腾讯云四个容器均正常，应用及数据服务健康；公网HTTP首页跳转与群页面可达。
 - 腾讯云回环地址经Caddy的真实模型读取/比较/换版、注册登录、SSE、摘要、待办和文件版本/删除权限验证通过。
 - 部署专用SSH私钥保存在操作者的 `.ssh/qianyan_deploy_ed25519`，不在仓库；不需要向聊天提供服务器密码。
-- 以上HTTP/回环检查不等价于正式域名HTTPS验收。域名DNS切换、证书及HTTPS登录检查完成前，保留部署侧分支，不合入main。
+- 根域与www权威DNS已指向腾讯云，两域名均获Let's Encrypt证书；公网HTTPS页面返回200，首页跳转到同域应用页面。
+- 正式www域名的HTTPS注册/登录/登出通过；Cookie的Secure、HttpOnly、SameSite=Strict和/api范围均核验通过。
+- 正式HTTPS的Origin校验、SSE、摘要、待办、文件检索与权限流程通过；个人千问流式回复及同域前端资源通过。
+- 云端应用重启后的账号、成员、消息、原文件和向量检索保留验证通过。测试产生的账号和示例文件是验收数据，不是本地数据迁移。
+- Caddy自动维护证书；内部数据库、Redis和应用端口不映射到宿主机，公网监控入口返回404。
+- 正式HTTPS重启后的登录、Secure Cookie及消息保留复核通过；公开验收脚本使用的固定测试密码已替换为随机不可复用值，未操作真实用户账号。

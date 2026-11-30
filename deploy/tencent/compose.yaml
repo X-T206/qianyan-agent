@@ -70,7 +70,7 @@ services:
       app:
         condition: service_healthy
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-www.qianyan-agent.asia}
+      SITE_ADDRESS: ${SITE_ADDRESS:-qianyan-agent.asia, www.qianyan-agent.asia}
     ports:
       - '80:80'
       - '443:443'
