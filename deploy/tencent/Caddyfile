@@ -1,0 +1,16 @@
+{$SITE_ADDRESS:qianyan-agent.asia, www.qianyan-agent.asia} {
+    encode zstd gzip
+    request_body {
+        max_size 21MB
+    }
+    @home path / /index.html
+    redir @home /api/front/index.html 302
+    @internal path /api/actuator /api/actuator/* /api/eval /api/eval/*
+    respond @internal 404
+    reverse_proxy app:10010 {
+        flush_interval -1
+        transport http {
+            response_header_timeout 180s
+        }
+    }
+}

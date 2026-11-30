@@ -128,4 +128,25 @@
         </plugins>
     </build>
 
+    <profiles>
+        <profile>
+            <id>cloud</id>
+            <build>
+                <!-- Separate output prevents previously copied local settings from leaking into the cloud JAR. -->
+                <directory>${project.basedir}/target/cloud</directory>
+                <resources>
+                    <resource>
+                        <directory>src/main/resources</directory>
+                        <filtering>false</filtering>
+                        <excludes>
+                            <exclude>application*.yaml</exclude>
+                            <exclude>application*.yml</exclude>
+                            <exclude>application*.properties</exclude>
+                            <exclude>docs/**</exclude>
+                        </excludes>
+                    </resource>
+                </resources>
+            </build>
+        </profile>
+    </profiles>
 </project>

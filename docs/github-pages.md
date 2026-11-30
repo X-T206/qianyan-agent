@@ -15,9 +15,9 @@ HTML 自动跳转及普通链接均指向同一份个人助手页面。
 
 ## 页面打开与接口连通是两个检查
 
-当前个人页面仍请求 `http://localhost:10010/api/streamChat`。
+首次核验时，个人页面请求 `http://localhost:10010/api/streamChat`。
 在开发者自己的电脑上，localhost 指向正在运行的本地后端；其他访问者的 localhost 指向他们自己的电脑。
-HTTPS 页面调用本地 HTTP 服务还可能受到浏览器的本地网络权限或请求策略限制，页面加载成功不等于聊天已联通。
+2026-12-01 腾讯云部署改为同源 `../streamChat`，正式页面由后端提供；GitHub Pages 仍只适合作为静态页面入口，不能提供模型接口。
 
 群页面通过 `new URL('../', location.href)` 计算接口根地址：
 
@@ -26,6 +26,8 @@ HTTPS 页面调用本地 HTTP 服务还可能受到浏览器的本地网络权�
 
 本次修复仅补全已验证缺失的静态首页入口。完整公开访问需要提供可访问的 HTTPS 后端地址，
 统一前端 API 地址，并设计群登录 Cookie、同源校验和跨域访问方式；不能只替换域名就声称群功能已部署成功。
+目前完整服务已部署在 `https://www.qianyan-agent.asia/`（根域同样可用），个人及群页面均由腾讯云后端同域提供，
+不再通过 GitHub Pages 调用群接口。部署与验收记录见 [腾讯云部署说明](../deploy/tencent/README.md)。
 如果只在本机使用，可直接打开后端提供的两个同源页面：
 
 - `http://localhost:10010/api/front/index.html`

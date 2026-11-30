@@ -1303,7 +1303,7 @@
     (() => {
       'use strict';
 
-      const API_URL = 'http://localhost:10010/api/streamChat';
+      const API_URL = new URL('../streamChat', location.href);
       const STORAGE = {
         userId: 'qianyan.userId',
         theme: 'qianyan.theme',
@@ -1664,7 +1664,7 @@
             assistantMessage.status = 'error';
             assistantMessage.content = assistantMessage.content || '暂时无法连接到千言服务，请稍后再试。';
             console.error('Chat request failed:', error);
-            showToast('无法连接到后端服务，请确认服务已在 10010 端口启动。', 'error');
+            showToast('无法连接到千言服务，请稍后重试或联系管理员。', 'error');
           }
         } finally {
           if (activeRequest?.token === token) activeRequest = null;
