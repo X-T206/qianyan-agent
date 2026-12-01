@@ -6,12 +6,8 @@
 - `https://x-t206.github.io/qianyan-agent/src/main/resources/front/index.html` 返回 HTTP 200。
 - 本机 `http://localhost:10010/api/front/index.html` 返回 HTTP 200。
 
-这说明静态页面已发布到源码目录，仓库根目录缺少首页入口。根目录新增的 `index.html`
-跳转到现有前端页面，使用相对路径保留 `/qianyan-agent/` 项目名前缀，已有样式、图片和群页面的相对链接无需搬迁。
-HTML 自动跳转及普通链接均指向同一份个人助手页面。
-
-将修复提交发布到 GitHub Pages 当前使用的分支和根目录，等待 Pages 部署成功后，根地址即可进入助手。
-本地 Git 提交不会自动更新远程；必须推送到 Pages 的源分支后才会触发对应发布。
+当时静态页面已发布到源码目录，但仓库根目录缺少首页入口。随后新增的根目录 `index.html`
+最初跳转到仓库中的静态个人页面。后端部署到腾讯云后，Pages 入口需要改为跳转正式服务。
 
 ## 页面打开与接口连通是两个检查
 
@@ -22,12 +18,15 @@ HTML 自动跳转及普通链接均指向同一份个人助手页面。
 群页面通过 `new URL('../', location.href)` 计算接口根地址：
 
 - Spring Boot 的 `/api/front/groups.html` 会正确请求 `/api/auth/...`、`/api/groups/...`。
-- GitHub Pages 源码目录内的群页面会请求 GitHub Pages 下的 `/qianyan-agent/src/main/resources/...`，静态托管不提供这些后端接口。
+- 若直接打开 GitHub Pages 源码目录内的群页面，注册请求会发到 GitHub Pages 下的
+  `/qianyan-agent/src/main/resources/auth/register` 并返回 405；静态托管不提供这些后端接口。
 
-本次修复仅补全已验证缺失的静态首页入口。完整公开访问需要提供可访问的 HTTPS 后端地址，
-统一前端 API 地址，并设计群登录 Cookie、同源校验和跨域访问方式；不能只替换域名就声称群功能已部署成功。
-目前完整服务已部署在 `https://www.qianyan-agent.asia/`（根域同样可用），个人及群页面均由腾讯云后端同域提供，
-不再通过 GitHub Pages 调用群接口。部署与验收记录见 [腾讯云部署说明](../deploy/tencent/README.md)。
+现在 Pages 根入口跳转到 `https://www.qianyan-agent.asia/`；两个源码目录页面在
+`x-t206.github.io/qianyan-agent/` 下打开时，也会立即跳转到腾讯云的同源页面。
+注册和登录必须在 `https://www.qianyan-agent.asia/api/front/groups.html` 完成，
+页面由腾讯云后端提供，并请求同域的 `/api/auth/...`。根域同样可用。
+部署与验收记录见 [腾讯云部署说明](../deploy/tencent/README.md)。
+Pages 源分支的提交推送到 GitHub 后，仍需等待 Pages 完成发布；本地提交不会直接更新线上页面。
 如果只在本机使用，可直接打开后端提供的两个同源页面：
 
 - `http://localhost:10010/api/front/index.html`
