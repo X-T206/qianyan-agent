@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>群组 · 千言</title>
+    <script>
+      if (location.hostname === 'x-t206.github.io' && location.pathname.startsWith('/qianyan-agent/')) {
+        location.replace('https://www.qianyan-agent.asia/api/front/groups.html' + location.search + location.hash);
+      }
+    </script>
     <link rel="stylesheet" href="groups.css" />
     <script src="groups.js" defer></script>
   </head>
